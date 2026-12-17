@@ -477,7 +477,7 @@ Please provide **before installation day**:
 
 | Requirement | Details |
 |-------------|---------|
-| **Registry URL** | Provided by TIBCO (e.g., `csgprdusw2reposaas.jfrog.io`) |
+| **Registry URL** | Provided by TIBCO; documented defaults are `csgprduswrepoedge.jfrog.io` (US) or `csgprdeuwrepoedge.jfrog.io` (EU), repository `tibco-platform-docker-prod` |
 | **Credentials** | Username and password/token provided by TIBCO |
 | **Network Access** | Outbound HTTPS (443) from AKS to registry |
 | **Image Pull Secret** | Will be created during installation |
@@ -569,7 +569,7 @@ kubectl create secret docker-registry tibco-container-registry-credentials \
 ```
 
 **Required Information**:
-- Registry URL (e.g., `csgprdusw2reposaas.jfrog.io`)
+- Registry URL and repository (documented defaults: `csgprduswrepoedge.jfrog.io` US or `csgprdeuwrepoedge.jfrog.io` EU; `tibco-platform-docker-prod`)
 - Registry username (provided by TIBCO)
 - Registry password/token (provided by TIBCO)
 - Email address

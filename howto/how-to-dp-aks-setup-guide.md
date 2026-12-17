@@ -190,7 +190,7 @@ export AZURE_STORAGE_ACCOUNT="tibcodpsa"
 export AZURE_STORAGE_RESOURCE_GROUP="$AZURE_RESOURCE_GROUP"
 
 # Container Registry (from TIBCO)
-export CONTAINER_REGISTRY_SERVER="csgprdusw2reposaas.jfrog.io"
+export CONTAINER_REGISTRY_SERVER="csgprduswrepoedge.jfrog.io"
 export CONTAINER_REGISTRY_USERNAME="your-username"
 export CONTAINER_REGISTRY_PASSWORD="your-password"
 

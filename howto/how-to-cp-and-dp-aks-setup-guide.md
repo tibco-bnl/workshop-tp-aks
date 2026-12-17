@@ -229,7 +229,7 @@ export POSTGRES_SSL_ROOT_CERT_FILE="/path/to/azure-postgres-ca.pem"
 # Container Registry
 export CONTAINER_REGISTRY_USERNAME="your-username"
 export CONTAINER_REGISTRY_PASSWORD="your-password"
-export CONTAINER_REGISTRY_SERVER="csgprdusw2reposaas.jfrog.io"
+export CONTAINER_REGISTRY_SERVER="csgprduswrepoedge.jfrog.io"
 ```
 
 **Example Configuration (dp1-aks-aauk-kul - ATSBNL Existing Cluster)**:
@@ -279,7 +279,7 @@ export TP_POSTGRES_DATABASE="postgres"
 export TP_POSTGRES_USERNAME="postgres"
 
 # Container Registry
-export TP_CONTAINER_REGISTRY="csgprdusw2reposaas.jfrog.io"
+export TP_CONTAINER_REGISTRY="csgprduswrepoedge.jfrog.io"
 export TP_CONTAINER_REGISTRY_USERNAME="<your-username>"
 export TP_CONTAINER_REGISTRY_PASSWORD="<your-password>"
 ```
@@ -763,10 +763,10 @@ helm upgrade --install --wait --timeout 1h --create-namespace \
 global:
   tibco:
     containerRegistry:
-      url: "csgprdusw2reposaas.jfrog.io"
+      url: "csgprduswrepoedge.jfrog.io"
       username: "${TP_CONTAINER_REGISTRY_USER}"
       password: "${TP_CONTAINER_REGISTRY_PASSWORD}"
-      repository: "tibco-platform-docker-dev"
+      repository: "tibco-platform-docker-prod"
   storageClass: ${TP_DISK_STORAGE_CLASS}
 postgresql:
   enabled: true
@@ -776,8 +776,8 @@ postgresql:
     password: ${POSTGRES_PASSWORD}
     database: "postgres"
   image:
-    registry: "csgprdusw2reposaas.jfrog.io"
-    repository: tibco-platform-docker-dev/common-postgresql
+    registry: "csgprduswrepoedge.jfrog.io"
+    repository: tibco-platform-docker-prod/common-postgresql
     tag: 16.4.0-debian-12-r14
     pullSecrets:
     - tibco-container-registry-credentials
@@ -1070,11 +1070,13 @@ kubectl get secret cporch-encryption-secret -n ${CP_INSTANCE_ID}-ns
 **3. Container Registry Secret (REQUIRED)**
 
 ```bash
-# Set TIBCO container registry credentials
-export TP_CONTAINER_REGISTRY_URL="csgprdusw2reposaas.jfrog.io"
+# Set TIBCO container registry credentials.
+# Documented defaults: csgprduswrepoedge.jfrog.io (US) or csgprdeuwrepoedge.jfrog.io (EU),
+# repository tibco-platform-docker-prod. Use the URL and credentials issued for your TIBCO account.
+export TP_CONTAINER_REGISTRY_URL="csgprduswrepoedge.jfrog.io"
 export TP_CONTAINER_REGISTRY_USER="<your-jfrog-username>"
 export TP_CONTAINER_REGISTRY_PASSWORD="<your-jfrog-password>"
-export TP_CONTAINER_REGISTRY_REPOSITORY="tibco-platform-docker-dev"
+export TP_CONTAINER_REGISTRY_REPOSITORY="tibco-platform-docker-prod"
 
 kubectl create secret docker-registry tibco-container-registry-credentials \
   --namespace ${CP_INSTANCE_ID}-ns \

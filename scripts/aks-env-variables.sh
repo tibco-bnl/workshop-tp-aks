@@ -166,7 +166,7 @@ export TP_POSTGRES_SSL_MODE="disable"  # Options: "disable", "require", "verify-
 ################################################################################
 
 # TIBCO Container Registry
-export TP_CONTAINER_REGISTRY="csgprdusw2reposaas.jfrog.io"
+export TP_CONTAINER_REGISTRY="csgprduswrepoedge.jfrog.io"
 export TP_CONTAINER_REGISTRY_USERNAME="<your-username>"  # Provided by TIBCO
 export TP_CONTAINER_REGISTRY_PASSWORD="<your-password>"  # Provided by TIBCO
 export TP_CONTAINER_REGISTRY_EMAIL="<your-email>"
