@@ -39,3 +39,4 @@ exclude:
   - "*.yaml"
   - LICENSE
   - CREATION-STATUS.md
+  - CLAUDE.md
