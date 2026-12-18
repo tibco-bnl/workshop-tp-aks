@@ -233,7 +233,7 @@ kubectl get storageclass
 
 | Requirement | Specification | Critical Notes |
 |-------------|--------------|----------------|
-| **Version** | PostgreSQL 16 | Must be version 16 |
+| **Version** | PostgreSQL 17.x | Listed in the TIBCO Control Plane 1.23.0 system requirements (1.22.0 listed PostgreSQL 16) |
 | **Database Size** | 50 GB initial, 200 GB recommended | Grows with platform usage |
 | **Connection Limit** | Minimum 100 concurrent connections | Default PostgreSQL is 100 |
 | **Extensions Required** | `uuid-ossp` | **Must be enabled before installation** |
@@ -785,17 +785,18 @@ The following are not required for all deployments but apply in specific custome
 
 > **Version pinning:** Mirror the exact chart versions listed in the setup guide. Do not rely on `latest` tags, as charts pulled from a mirrored repo bypass upstream version resolution.
 
-### 10.2 1.22 Data Plane Registration Connectivity and Certificate Trust
+### 10.2 1.23 Data Plane Registration Connectivity and Certificate Trust
 
-Hybrid connectivity is enabled by default in the 1.22 Data Plane registration form. Disable it only when the Control Plane can reach the Data Plane directly. When disabled, the **Reachable DP URL** must identify the Data Plane `cpdpproxy` service (for example, `http://cpdpproxy.<dp-namespace>.svc.cluster.local`), and the Control Plane must be able to resolve and reach that endpoint. This is not the Data Plane ingress FQDN or application hostname.
+Hybrid connectivity is enabled by default in the 1.23 Data Plane registration form. Disable it only when the Control Plane can reach the Data Plane directly. When disabled, the **Reachable DP URL** must identify the Data Plane `cpdpproxy` service (for example, `http://cpdpproxy.<dp-namespace>.svc.cluster.local`), and the Control Plane must be able to resolve and reach that endpoint. This is not the Data Plane ingress FQDN or application hostname.
 
-The 1.22 **Data Plane Certificate** fields describe a different direction of trust: use the Kubernetes Secret name and key when the Data Plane must trust a custom Control Plane certificate. The registration guide does not describe this as a CA-bundle field for making the Control Plane trust a private Data Plane ingress certificate. Do not prepare or upload the Data Plane ingress CA on the basis of the older guidance in this checklist; validate any ingress-certificate trust requirement against the current product documentation.
+The 1.23 **Data Plane Certificate** fields describe a different direction of trust: use the Kubernetes Secret name and key when the Data Plane must trust a custom Control Plane certificate. The registration guide does not describe this as a CA-bundle field for making the Control Plane trust a private Data Plane ingress certificate. Do not prepare or upload the Data Plane ingress CA on the basis of the older guidance in this checklist; validate any ingress-certificate trust requirement against the current product documentation.
 
 - [ ] Decide whether hybrid connectivity remains enabled or whether the Control Plane has verified direct access to the Data Plane.
 - [ ] If disabling hybrid connectivity, record and test the Data Plane `cpdpproxy` URL from the Control Plane network.
 - [ ] If the Control Plane uses a custom certificate, identify the certificate Secret name and key that the Data Plane must trust.
+- [ ] Decide which container registry each Data Plane uses: a global registry (the default one is preselected) or a registry for this Data Plane only. A Data Plane uses one registry at a time; for pull-secret authentication, create the secret in every Data Plane namespace first.
 
-> **Reference:** [Registering a Kubernetes Cluster — TIBCO Platform 1.22](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/UserGuide/registering-an-existing-kubernetes-cluster.htm)
+> **Reference:** [Registering a Kubernetes Cluster — TIBCO Platform 1.23](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/UserGuide/registering-an-existing-kubernetes-cluster.htm) and [Managing Multiple Container Registries](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/UserGuide/managing-global-container-registries.htm)
 
 ### 10.3 PostgreSQL SSL Certificate
 
@@ -1029,14 +1030,14 @@ TIBCO Platform supports the following ingress controllers on AKS:
 
 | Ingress Controller | Version | Notes |
 |-------------------|---------|-------|
-| **Traefik** | 3.3.4 | **Recommended** - Modern, cloud-native ingress controller |
+| **Traefik** | 3.7.13 | **Recommended** - Modern, cloud-native ingress controller (highest version certified in 1.23.0) |
 | **NGINX** | 4.12.1 | ⚠️ **Deprecated from v1.10.0** - Active development ending per NGINX community |
 
 #### Data Plane Ingress Controllers
 
 | Ingress Controller | Version | Use Case |
 |-------------------|---------|----------|
-| **Traefik** | 3.3.4 | **Recommended** - Data Plane services and apps |
+| **Traefik** | 3.7.13 | **Recommended** - Data Plane services and apps (highest version certified in 1.23.0) |
 | **NGINX** | 4.12.1 | ⚠️ **Deprecated from v1.10.0** - Legacy support only |
 | **Kong** | 2.33.3 | **BusinessWorks Container Edition and Flogo apps only** |
 
@@ -1152,7 +1153,7 @@ Please complete this checklist and return to TIBCO implementation team **at leas
 ### Database (Control Plane Only)
 
 - [ ] Azure Database for PostgreSQL Flexible Server created (or in-cluster option confirmed)
-- [ ] PostgreSQL 16 version confirmed
+- [ ] PostgreSQL 17.x version confirmed
 - [ ] Database endpoint, port, and credentials documented
 - [ ] Master user has database creation privileges verified
 - [ ] Database is accessible from AKS pods (firewall/VNet rules)

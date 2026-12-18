@@ -57,7 +57,7 @@ This guide walks through deploying both TIBCO Platform Control Plane and Data Pl
 - **Storage Classes** for Azure Disk and Azure Files
 - **Ingress Controller** (Traefik recommended; NGINX Ingress is deprecated and no longer officially supported or recommended from 1.22.0)
 - **Azure Database for PostgreSQL Flexible Server** (or in-cluster PostgreSQL for dev/test)
-- **TIBCO Platform Control Plane** (current release: 1.22.0; archived overlays for older releases)
+- **TIBCO Platform Control Plane** (current release: 1.23.0; archived overlays for older releases)
 - **TIBCO Platform Data Plane** with capabilities (BWCE, Flogo, EMS)
 
 ### Communication Architecture
@@ -72,21 +72,22 @@ This guide walks through deploying both TIBCO Platform Control Plane and Data Pl
 
 ## Release-Specific Notes
 
-This guide keeps a common AKS installation flow while release notes capture version-specific details. For the current 1.22.0 versions and upgrade guidance, see the [1.22 quick reference](./v1.22/QUICK-REFERENCE) and [release notes](../releases/v1.22.0). The [1.21 quick reference](./v1.21/QUICK-REFERENCE) and [release notes](../releases/v1.21.0) are previous-release references. The [v1.20 overlay](./v1.20/how-to-cp-and-dp-aks-setup-guide) and [v1.19 overlay](./v1.19/how-to-cp-and-dp-aks-setup-guide) are historical.
+This guide keeps a common AKS installation flow while release notes capture version-specific details. For the current 1.23.0 versions and upgrade guidance, see the [1.23 quick reference](./v1.23/QUICK-REFERENCE) and [release notes](../releases/v1.23.0). The [1.22 quick reference](./v1.22/QUICK-REFERENCE) and [release notes](../releases/v1.22.0), and the [1.21 quick reference](./v1.21/QUICK-REFERENCE) and [release notes](../releases/v1.21.0), are previous-release references. The [v1.20 overlay](./v1.20/how-to-cp-and-dp-aks-setup-guide) and [v1.19 overlay](./v1.19/how-to-cp-and-dp-aks-setup-guide) are historical.
 
-- **Chart versions**: `tibco-cp-base` 1.22.0, `dp-configure-namespace` 1.22.3, and `dp-core-infrastructure` 1.22.5. BW/Flogo/Developer Hub/MCP Hub/BusinessEvents capability charts are 1.22.0; Hawk and Messaging are 1.22.14. Use the complete release artifact manifests for all component versions.
+- **Chart versions**: `tibco-cp-base` 1.23.0, `dp-configure-namespace` 1.23.5, and `dp-core-infrastructure` 1.23.5. BW/Flogo/Developer Hub/MCP Hub/BusinessEvents capability charts are 1.23.0; Hawk is 1.23.7 and Messaging is 1.23.8. Use the complete release artifact manifests for all component versions.
 - **Removed value**: `global.tibco.networkPolicy.createDeprecatedPolicies` was removed from `tibco-cp-base` in 1.19.0 (and `networkPolicy.createDeprecatedPolicies` from `dp-configure-namespace` 1.19.10). Delete it from existing values files and saved Data Plane commands.
-- **Existing values**: `global.tibco.disabledInfraCapabilities` and `otel-collector.enabled` were introduced or changed in earlier releases. Set them explicitly for your environment and verify them against the 1.22 chart documentation. The 1.22 upgrade assistant transforms only the `tp-cp-o11y.capabilities.o11y` settings (see the next item); it does not transform other values.
-- **Observability capability values (1.22.0)**: `tp-cp-o11y.capabilities.o11y.default` and `tp-cp-o11y.capabilities.o11y.withResources` were merged into `tp-cp-o11y.capabilities.o11y`. If your 1.21.0 values contain either old section, the upgrade assistant sets `tp-cp-o11y.capabilities.o11y.overwriteRecipe` from the old `default.overwriteRecipe` (`"false"` if not set) and removes the old sections. Review this if you upgrade with the Helm commands manually instead of the assistant.
+- **Existing values**: `global.tibco.disabledInfraCapabilities` and `otel-collector.enabled` were introduced or changed in earlier releases. Set them explicitly for your environment and verify them against the 1.23 chart documentation. The 1.23 upgrade assistant defines no value transformations.
+- **Observability capability values (1.22.0)**: `tp-cp-o11y.capabilities.o11y.default` and `tp-cp-o11y.capabilities.o11y.withResources` were merged into `tp-cp-o11y.capabilities.o11y`. This applies to the 1.21.0 → 1.22.0 hop: if your 1.21.0 values contain either old section, the 1.22.0 upgrade assistant sets `tp-cp-o11y.capabilities.o11y.overwriteRecipe` from the old `default.overwriteRecipe` (`"false"` if not set) and removes the old sections. Review this if you upgrade with the Helm commands manually instead of the assistant.
 - **Email server settings**: since 1.18.0, email server configuration lives in Platform Console. Do not include the deprecated `global.external.emailServerType`, `global.external.emailServer`, `global.external.fromAndReplyToEmailAddress`, `global.external.cronJobReportsEmailAlias`, or `global.external.platformEmailNotificationCcAddresses` fields.
-- **Upgrade assistant**: `scripts/1.22.0/upgrade.sh` upgrades a deployed Control Plane at `app_version` 1.21.0 to 1.22.0. It requires Bash 4+, yq 4.45.4+, Helm 3.17+ and jq 1.8+ for Helm flows, and kubectl for readiness checks. Its only documented value transformation is the `tp-cp-o11y` flattening above. Upgrade one minor version at a time, back up PostgreSQL and secrets, and record `helm history`.
+- **Upgrade assistant**: `scripts/1.23.0/upgrade.sh` upgrades a deployed Control Plane at `app_version` 1.22.0 to 1.23.0. It requires Bash 4+, yq 4.45.4+, Helm 3.17+ and jq 1.8+ for Helm flows, and kubectl for readiness checks. Its README defines no 1.23.0-specific value transformations. Upgrade one minor version at a time, back up PostgreSQL and secrets, and record `helm history`.
 - **Gateway API**: since `tibco-cp-base` 1.19.0 the `hybrid-proxy` HTTPRoute renders `/infra/tunnel` itself and omits the catch-all `/` when `dnsDomain == dnsTunnelDomain` (PCP-21362 fixed), so simplified DNS works with one shared wildcard hostname. If you choose Gateway API instead of ingress, validate that the Gateway API CRDs, GatewayClass, Gateway, listeners, and HTTPRoutes exist before provisioning capabilities.
 - **Namespace-level RBAC**: since 1.18.0, Application Manager/Application Viewer assignments must match the namespaces where capabilities and applications will run. `dp-configure-namespace` 1.19.10+ also creates RBAC for the Infra MCP Server and MCP Gateway capabilities (`rbac.infraMcp`, `rbac.mcpGateway`).
 - **Hybrid connectivity**: since 1.21.0, connectivity can be enabled or disabled per Data Plane and a Data Plane can use a customer-provided ingress or Gateway API controller. Follow the cluster-registration flow and inspect the generated install commands instead of assuming every Data Plane uses HAProxy.
 - **Simplified DNS**: the simplified DNS model remains applicable. Use one Control Plane base domain when possible; with equal `dnsDomain` and `dnsTunnelDomain`, hybrid tunnel traffic is routed at `/infra/tunnel`.
 - **NGINX Ingress removed (1.22.0)**: NGINX Ingress Controller usage was removed from TIBCO Operated Control Plane because community development ended. You may keep it in your own deployments, but TIBCO no longer officially supports or recommends it with the Control Plane and Data Planes. Use Traefik (this guide's default) or a supported Gateway API controller; Option B in Part 4 is retained only for existing environments.
-- **Kubernetes version**: The 1.22 system requirements list Kubernetes 1.35 as certified. Confirm the selected AKS version is both TIBCO-supported and available in the target Azure region; generic Kubernetes certification does not establish provider-specific availability. The official requirements also specify Helm 3.17+ and PostgreSQL 16 with `uuid-ossp` for self-hosted Control Plane.
-- **Custom image registry**: the cluster registration flow (since 1.21.0) can use a Kubernetes Secret instead of username/password. Create the secret in each relevant Data Plane namespace. For air-gapped installs, use the 1.22.0 image manifests and mirror images before upgrading.
+- **Kubernetes version**: The 1.23 system requirements list Kubernetes 1.37 as certified (1.35 in 1.22). Confirm the selected AKS version is both TIBCO-supported and available in the target Azure region; generic Kubernetes certification does not establish provider-specific availability. The official requirements also specify Helm 3.17+ and PostgreSQL 17.x (PostgreSQL 16 in 1.22) with `uuid-ossp` for self-hosted Control Plane.
+- **Container registries (1.23.0)**: you can define several global container registries (**Data Planes** → **Global configuration** → **Container Registry**) and pick one per Data Plane during registration, or add a registry for one Data Plane only. One global registry is the default. On upgrade to 1.23.0, the subscription's registry becomes a global registry named `subscription` (the default), and a Data Plane with its own registry gets one named `dp-<data plane name>`; Data Planes keep using the same registries. A Data Plane uses one registry at a time.
+- **Custom image registry**: the cluster registration flow (since 1.21.0) can use a Kubernetes pull secret instead of username/password. Create the secret in each relevant Data Plane namespace. For air-gapped installs, use the 1.23.0 image manifests and mirror images to every registry you use before upgrading.
 
 ---
 
@@ -537,7 +538,7 @@ helm list -n storage-system --selector layer=1
 
 ## Part 4: Ingress Controller Setup
 
-TIBCO Platform supports multiple ingress controllers. Choose **Traefik 3.3.4** (recommended) or **NGINX 4.12.1** (NGINX Ingress is no longer officially supported or recommended by TIBCO from 1.22.0; use Traefik for new deployments).
+TIBCO Platform supports multiple ingress controllers. Choose **Traefik** (recommended; the 1.23.0 system requirements certify Traefik up to 3.7.13) or **NGINX 4.12.1** (NGINX Ingress is no longer officially supported or recommended by TIBCO from 1.22.0; use Traefik for new deployments).
 
 **Official Method**: Use the `dp-config-aks` Helm chart with proper layer labels for dependency management.
 
@@ -675,7 +676,7 @@ az postgres flexible-server create \
   --admin-password "$POSTGRES_PASSWORD" \
   --sku-name Standard_D4s_v3 \
   --tier GeneralPurpose \
-  --version 16 \
+  --version 17 \
   --storage-size 128 \
   --backup-retention 7 \
   --high-availability Disabled \
@@ -737,18 +738,20 @@ EOF
 
 ```bash
 # Create a test pod
-kubectl run postgres-test --image=postgres:16 --rm -it --restart=Never -- \
+kubectl run postgres-test --image=postgres:17 --rm -it --restart=Never -- \
   psql "host=$POSTGRES_HOST port=5432 dbname=$POSTGRES_DB user=$POSTGRES_USER password=$POSTGRES_PASSWORD sslmode=require" \
   -c "SELECT version();"
 
-# Expected output: PostgreSQL 16.x ...
+# Expected output: PostgreSQL 17.x ...
 ```
 
 ### Option B: In-Cluster PostgreSQL using dp-config-aks (Development/Testing Only)
 
 > **Warning**: Not recommended for production. Use Azure managed PostgreSQL instead.
 
-**Official Method**: Use `dp-config-aks` chart to deploy PostgreSQL 16 in the Control Plane namespace.
+**Official Method**: Use `dp-config-aks` chart to deploy PostgreSQL in the Control Plane namespace.
+
+> **Note**: This example uses the PostgreSQL 16.4 image that the official `tp-helm-charts` AKS workshop also uses. The 1.23.0 system requirements list PostgreSQL 17.x; use the managed Azure Database for PostgreSQL option (Option A, `--version 17`) for supported environments.
 
 ```bash
 # Set PostgreSQL variables
@@ -1753,7 +1756,7 @@ helm repo add tibco-platform ${TP_TIBCO_HELM_CHART_REPO}
 helm repo update
 
 # Set chart version for the current release
-export TP_CP_BASE_CHART_VERSION="${TP_CP_BASE_CHART_VERSION:-1.22.0}"
+export TP_CP_BASE_CHART_VERSION="${TP_CP_BASE_CHART_VERSION:-1.23.0}"
 
 # Install TIBCO Platform Control Plane
 helm upgrade --install --wait --timeout 1h \
@@ -1815,9 +1818,9 @@ You can reuse the `cp-values.yaml` file you used for the Control Plane installat
 
 **Option 1: Using existing values file**
 ```bash
-# BW and Flogo capability charts are published at 1.22.0 in the 1.22.0 artifact set.
-export CP_CAPABILITY_CHART_VERSION="${CP_CAPABILITY_CHART_VERSION:-1.22.0}"
-export CP_MESSAGING_CHART_VERSION="${CP_MESSAGING_CHART_VERSION:-1.22.14}"
+# BW and Flogo capability charts are published at 1.23.0 in the 1.23.0 artifact set.
+export CP_CAPABILITY_CHART_VERSION="${CP_CAPABILITY_CHART_VERSION:-1.23.0}"
+export CP_MESSAGING_CHART_VERSION="${CP_MESSAGING_CHART_VERSION:-1.23.8}"
 
 # Install BWCE & BW5 capability chart
 helm upgrade --install --wait --timeout 15m \
@@ -1888,12 +1891,12 @@ kubectl get pods -n ${CP_INSTANCE_ID}-ns | grep -E 'bw|flogo|messaging'
 ```
 
 > [!NOTE]
-> **Chart Version Compatibility**: Capability chart versions can differ from the `tibco-cp-base` version. This guide uses 1.22.0 for BW and Flogo and 1.22.14 for Messaging; use the official artifact manifest for any additional capability.
+> **Chart Version Compatibility**: Capability chart versions can differ from the `tibco-cp-base` version. This guide uses 1.23.0 for BW and Flogo and 1.23.8 for Messaging; use the official artifact manifest for any additional capability.
 >
 > **Installation Time**: Each capability chart typically takes 5-10 minutes to install. The `--wait` flag ensures Helm waits for all resources to be ready before completing.
 
 > [!TIP]
-> **Selective Installation**: If you only need specific capabilities, install only the required capability charts. For 1.22.0, `tibco-cp-bw`, `tibco-cp-flogo`, and `tibco-cp-devhub` are 1.22.0; `tibco-cp-hawk` and `tibco-cp-messaging` are 1.22.14. Check the `tp-helm-charts` artifacts for the complete list.
+> **Selective Installation**: If you only need specific capabilities, install only the required capability charts. For 1.23.0, `tibco-cp-bw`, `tibco-cp-flogo`, and `tibco-cp-devhub` are 1.23.0; `tibco-cp-hawk` is 1.23.7 and `tibco-cp-messaging` is 1.23.8. Check the `tp-helm-charts` artifacts for the complete list.
 
 **Common Issues and Troubleshooting:**
 
@@ -1916,7 +1919,7 @@ helm uninstall tibco-cp-bw -n ${CP_INSTANCE_ID}-ns
 ```
 
 **Reference Documentation:**
-- [TIBCO Control Plane 1.22.0 User Guide - Capability Charts](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
+- [TIBCO Control Plane 1.23.0 User Guide - Capability Charts](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm#Installation/deploying-control-plane-in-kubernetes.htm)
 - [tibco-cp-bw Chart README](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/charts/tibco-cp-bw)
 - [tibco-cp-flogo Chart README](https://github.com/TIBCOSoftware/tp-helm-charts/tree/main/charts/tibco-cp-flogo)
 
@@ -2099,7 +2102,7 @@ export TP_SANDBOX="${DP_INSTANCE_ID}"  # Sandbox subdomain
 export TP_INGRESS_CLASS="traefik"
 export TP_SERVICE_CIDR="10.0.0.0/16"  # AKS service CIDR
 export TP_POD_CIDR="10.244.0.0/16"  # AKS pod CIDR (adjust based on your cluster)
-export TP_DP_CONFIGURE_NAMESPACE_CHART_VERSION="${TP_DP_CONFIGURE_NAMESPACE_CHART_VERSION:-1.22.3}"
+export TP_DP_CONFIGURE_NAMESPACE_CHART_VERSION="${TP_DP_CONFIGURE_NAMESPACE_CHART_VERSION:-1.23.5}"
 
 helm upgrade --install --wait --timeout 1h \
   -n ${DP_NAMESPACE} dp-configure-namespace dp-configure-namespace \
@@ -2181,19 +2184,19 @@ The `dp-core-infrastructure` chart deploys the core Data Plane components includ
 
 **Get Data Plane Registration Information from Control Plane UI**:
 
-For TIBCO Platform 1.22, register the Kubernetes Data Plane from **Data Planes** → **Register Data Plane** in the Control Plane UI. Do not use the older **Settings** → **Clusters** → **Add Cluster** flow as the 1.22 registration procedure.
+For TIBCO Platform 1.23, register the Kubernetes Data Plane from **Data Planes** → **Register Data Plane** in the Control Plane UI. Do not use the older **Settings** → **Clusters** → **Add Cluster** flow as the 1.23 registration procedure.
 
 Hybrid connectivity is enabled by default. If you disable it, set **Reachable DP URL** to the Data Plane `cpdpproxy` service URL, for example `http://cpdpproxy.${DP_NAMESPACE}.svc.cluster.local`, and first verify that this URL resolves and is reachable from the Control Plane. It is not the Traefik ingress FQDN. When using a custom route resource, select the ingress or Gateway API controller installed on this AKS cluster and check the resource name, controller service DNS, ingress class or Gateway details, host/FQDN, and optional path prefix or annotations.
 
-The form also has optional outbound proxy, Data Plane certificate trust, service-log processing, custom container registry, and Helm chart repository settings. Decide whether Fluent Bit service-log processing is enabled before completing registration; the setting cannot be edited after registration. For registry Secret authentication, create the Secret in every applicable Data Plane namespace first. See the [official 1.22 Kubernetes cluster registration guide](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/UserGuide/registering-an-existing-kubernetes-cluster.htm) and the [workshop 1.22 quick reference](v1.22/QUICK-REFERENCE).
+The form also has optional outbound proxy, Data Plane certificate trust, service-log processing, container registry (on the **Container Registry** step, shown when **Show Advanced** is on: select a global registry or add a custom one for this Data Plane), and Helm chart repository settings. Decide whether Fluent Bit service-log processing is enabled before completing registration; the setting cannot be edited after registration. For registry pull-secret authentication, create the Secret in every applicable Data Plane namespace first. See the [official 1.23 Kubernetes cluster registration guide](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/UserGuide/registering-an-existing-kubernetes-cluster.htm), [Managing Multiple Container Registries](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/UserGuide/managing-global-container-registries.htm), and the [workshop 1.23 quick reference](v1.23/QUICK-REFERENCE).
 
-Use the 1.22 UI-generated commands and record the Data Plane ID, namespace, subscription ID, and any access/bootstrap values those commands require. Review the generated chart versions and values. The Helm command below is a manual fallback; it must use the values for this registration and must not be copied unchanged from another Data Plane.
+Use the 1.23 UI-generated commands and record the Data Plane ID, namespace, subscription ID, and any access/bootstrap values those commands require. Review the generated chart versions and values. The Helm command below is a manual fallback; it must use the values for this registration and must not be copied unchanged from another Data Plane.
 
 ```bash
 # For the manual chart workflow only: set the access key/value as provided
-# by the 1.22 Control Plane-generated command.
+# by the 1.23 Control Plane-generated command.
 export TP_DP_ACCESS_KEY="<value-from-generated-command>"
-export TP_DP_CORE_INFRA_CHART_VERSION="${TP_DP_CORE_INFRA_CHART_VERSION:-1.22.5}"
+export TP_DP_CORE_INFRA_CHART_VERSION="${TP_DP_CORE_INFRA_CHART_VERSION:-1.23.5}"
 
 # Deploy dp-core-infrastructure
 helm upgrade --install --wait --timeout 1h \
@@ -2285,7 +2288,7 @@ kubectl logs -n ${DP_NAMESPACE} -l app.kubernetes.io/name=tp-provisioner-agent -
 With the Data Plane deployed and connected, you now provision capabilities (BWCE, Flogo, etc.) through the Control Plane UI, **NOT** via Helm charts.
 
 > [!NOTE]
-> In 1.22.0, the Control Plane UI generates the install commands (`dp-configure-namespace` is 1.22.3 and `dp-core-infrastructure` is 1.22.5) and may generate updated commands and values for Data Plane components. Use the generated commands when they differ from this shared guide, especially for per-Data-Plane hybrid connectivity, ingress/Gateway API selection, registry authentication, or capability-specific chart versions. `networkPolicy.createDeprecatedPolicies` was removed in 1.19.10; do not pass it.
+> In 1.23.0, the Control Plane UI generates the install commands (`dp-configure-namespace` and `dp-core-infrastructure` are both 1.23.5) and may generate updated commands and values for Data Plane components. Use the generated commands when they differ from this shared guide, especially for per-Data-Plane hybrid connectivity, ingress/Gateway API selection, registry authentication, or capability-specific chart versions. `networkPolicy.createDeprecatedPolicies` was removed in 1.19.10; do not pass it.
 
 **Steps to provision capabilities**:
 
@@ -2475,7 +2478,7 @@ helm upgrade --install --wait --timeout 30m \
   -n ${CP_INSTANCE_ID}-ns platform-base tibco-cp-base \
   --labels layer=5 \
   --repo "${TP_TIBCO_HELM_CHART_REPO}" \
-  --version "${TP_CP_BASE_CHART_VERSION:-1.22.0}" \
+  --version "${TP_CP_BASE_CHART_VERSION:-1.23.0}" \
   --values cp-values.yaml
 ```
 
@@ -2564,7 +2567,7 @@ kubectl run netshoot --image=nicolaka/netshoot --rm -it --restart=Never -n $TP_D
 
 ```bash
 # Test PostgreSQL connection from AKS
-kubectl run postgres-test --image=postgres:16 --rm -it --restart=Never -- \
+kubectl run postgres-test --image=postgres:17 --rm -it --restart=Never -- \
   psql "host=$POSTGRES_HOST port=$POSTGRES_PORT dbname=$POSTGRES_DB user=$POSTGRES_USER password=$POSTGRES_PASSWORD sslmode=require" \
   -c "SELECT version();"
 
@@ -2669,7 +2672,7 @@ global:
 
 ```bash
 # Step 1: Apply CRDs to the cluster
-kubectl apply -f /path/to/tibco-cp-base-1.22.0-extracted/crds/
+kubectl apply -f /path/to/tibco-cp-base-1.23.0-extracted/crds/
 
 # Step 2: Install with --skip-crds
 helm upgrade --install --wait --timeout 1h \
@@ -2829,6 +2832,7 @@ helm upgrade tibco-dp tibco-platform/tibco-platform-dp \
 
 ## References
 
+- [TIBCO Platform 1.23.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/Default.htm)
 - [TIBCO Platform 1.22.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/Default.htm)
 - [TIBCO Platform 1.19.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.19.0/doc/html/Default.htm)
 - [TIBCO Platform 1.17.0 Documentation](https://docs.tibco.com/pub/platform-cp/1.17.0/doc/html/Default.htm)

@@ -27,9 +27,9 @@ This guide covers the official TIBCO synchronization script, safe copy methods f
 
 ### Credentials
 
-- [ ] TIBCO JFrog registry credentials. The [documented default registry](https://docs.tibco.com/pub/platform-cp/1.22.0/doc/html/UserGuide/pushing-images-to-registry.htm) is `csgprduswrepoedge.jfrog.io` (US) or `csgprdeuwrepoedge.jfrog.io` (EU), repository `tibco-platform-docker-prod`; use the registry URL and credentials issued for your TIBCO account
+- [ ] TIBCO JFrog registry credentials. The [documented default registry](https://docs.tibco.com/pub/platform-cp/1.23.0/doc/html/UserGuide/pushing-images-to-registry.htm) is `csgprduswrepoedge.jfrog.io` (US) or `csgprdeuwrepoedge.jfrog.io` (EU), repository `tibco-platform-docker-prod`; use the registry URL and credentials issued for your TIBCO account
 - [ ] Target registry credentials (ACR service principal or managed identity)
-- [ ] `RELEASE_VERSION` — the TIBCO Platform version being deployed (current example: `1.22.0`)
+- [ ] `RELEASE_VERSION` — the TIBCO Platform version being deployed (current example: `1.23.0`)
 
 ### Clone the TIBCO tp-helm-charts Repository
 
@@ -56,7 +56,7 @@ TIBCO provides an official synchronization script at [`scripts/sync-artifacts/sy
 | `SOURCE_REGISTRY_REPO` | Source repository for current platform images | `tibco-platform-docker-prod` |
 | `SOURCE_REGISTRY_USERNAME` | JFrog username | `your-username` |
 | `SOURCE_REGISTRY_PASSWORD` | JFrog password or API token | `your-token` |
-| `RELEASE_VERSION` | Platform version (`major.minor.patch`) | `1.22.0` |
+| `RELEASE_VERSION` | Platform version (`major.minor.patch`) | `1.23.0` |
 | `TARGET_REGISTRY` | Your private registry URL | `myacr.azurecr.io` |
 
 ### Optional Environment Variables
@@ -78,7 +78,7 @@ export SOURCE_REGISTRY="csgprduswrepoedge.jfrog.io"
 export SOURCE_REGISTRY_REPO="tibco-platform-docker-prod"
 export SOURCE_REGISTRY_USERNAME="john.doe@company.com"
 export SOURCE_REGISTRY_PASSWORD="AKCp8mnyYZQ..."
-export RELEASE_VERSION="1.22.0"
+export RELEASE_VERSION="1.23.0"
 export TARGET_REGISTRY="tibcoworkshopacr.azurecr.io"
 export TARGET_REGISTRY_USERNAME="sp-tibco-acr-push"
 export TARGET_REGISTRY_PASSWORD="V3ryStr0ngP@ssw0rd!"
@@ -114,7 +114,7 @@ Any of the safe methods below perform registry-to-registry copies that stream ra
 
 ## Safe Image Copy Methods
 
-> **Registry/version note:** The official 1.22 platform sync pulls from the documented registry (`csgprduswrepoedge.jfrog.io` or `csgprdeuwrepoedge.jfrog.io`, repository `tibco-platform-docker-prod`, the `sync-images.sh` default) using the matching 1.22.0 manifests. The static TCI plugin-image examples below are legacy plugin artifacts; do not use those sample tags as the 1.22 platform bill of materials.
+> **Registry/version note:** The official 1.23 platform sync pulls from the documented registry (`csgprduswrepoedge.jfrog.io` or `csgprdeuwrepoedge.jfrog.io`, repository `tibco-platform-docker-prod`, the `sync-images.sh` default) using the matching 1.23.0 manifests. From 1.23.0 you can register several global container registries; push the images to every registry that you add. The static TCI plugin-image examples below are legacy plugin artifacts; do not use those sample tags as the 1.23 platform bill of materials.
 
 ### Method 1 — sync-images.sh (Recommended)
 
